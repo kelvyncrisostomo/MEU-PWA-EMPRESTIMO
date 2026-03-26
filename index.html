@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Empréstimos">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0A1628">
+  <title>Gestor de Empréstimos</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A1628;
+      --bg2: #111E35;
+      --bg3: #1A2B45;
+      --accent: #3B82F6;
+      --accent2: #60A5FA;
+      --danger: #EF4444;
+      --success: #10B981;
+      --text: #F0F4FF;
+      --text2: #8BA0C0;
+      --text3: #4A6080;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.12);
+      --card: rgba(255, 255, 255, 0.04);
+      --card-h: rgba(255, 255, 255, 0.07);
+      --r: 16px;
+      --rs: 10px;
+      --fd: 'Syne', sans-serif;
+      --fb: 'DM Sans', sans-serif;
+      --sb: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--fb);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ac {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(80px + var(--sb));
+    }
+
+    .hdr {
+      padding: 52px 20px 12px;
+      background: linear-gradient(180deg, #0A1628 60%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .hdr-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .ht {
+      font-family: var(--fd);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .hs {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 1px;
+    }
+
+    .bnav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 22, 40, 0.97);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 10px 0 calc(10px + var(--sb));
+      display: flex;
+      z-index: 100;
+    }
+
+    .ni {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .ni svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--text3);
+      transition: stroke 0.2s;
+    }
+
+    .ni span {
+      font-size: 10px;
+      color: var(--text3);
+      font-family: var(--fd);
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .ni.on svg {
+      stroke: var(--accent2);
+    }
+
+    .ni.on span {
+      color: var(--accent2);
+    }
+
+    .sec {
+      display: none;
+      padding: 0 16px;
+    }
+
+    .sec.on {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .tap {
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .tap:active {
+      background: var(--card-h);
+      transform: scale(0.99);
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mcard {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+    }
+
+    .ml {
+      font-size: 11px;
+      color: var(--text2);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .mv {
+      font-family: var(--fd);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .mv.d {
+      color: var(--danger);
+    }
+
+    .mv.s {
+      color: var(--success);
+    }
+
+    .mv.a {
+      color: var(--accent2);
+    }
+
+    .stitle {
+      font-family: var(--fd);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 18px 0 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--fd);
+      white-space: nowrap;
+    }
+
+    .br {
+      background: rgba(239, 68, 68, 0.15);
+      color: #FCA5A5;
+    }
+
+    .bg {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6EE7B7;
+    }
+
+    .ba {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FCD34D;
+    }
+
+    .bb {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93C5FD;
+    }
+
+    .bp {
+      background: rgba(139, 92, 246, 0.15);
+      color: #C4B5FD;
+    }
+
+    .abox {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: var(--rs);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #FCD34D;
+      cursor: pointer;
+    }
+
+    .av {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #7C3AED);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--fd);
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .rl {
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    .rv {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .fl {
+      font-size: 11px;
+      color: var(--text2);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: var(--fb);
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--rs);
+      color: var(--text);
+      margin-bottom: 14px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238BA0C0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    select option {
+      background: var(--bg2);
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-family: var(--fd);
+      font-weight: 700;
+      border-radius: var(--rs);
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      margin-bottom: 10px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .bp2 {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .bs {
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border2);
+    }
+
+    .bgreen {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .bback {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent2);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 12px 0;
+      background: none;
+      border: none;
+      font-family: var(--fb);
+      margin-bottom: 4px;
+    }
+
+    .bback svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent2);
+    }
+
+    .div {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(85px + var(--sb));
+      left: 16px;
+      right: 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: var(--rs);
+      font-size: 14px;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sw {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .sw input {
+      padding-left: 40px;
+      margin-bottom: 0;
+    }
+
+    .si {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .si svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text3);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+    }
+
+    .ei {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .et {
+      font-size: 14px;
+      color: var(--text2);
+    }
+
+    .hbox {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(124, 58, 237, 0.12));
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .hbox.g {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .bnum {
+      font-family: var(--fd);
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .bnum.d {
+      color: var(--danger);
+    }
+
+    .bnum.s {
+      color: var(--success);
+    }
+
+    .prog {
+      height: 4px;
+      background: var(--border2);
+      border-radius: 2px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    .pf {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    .pf.d {
+      background: var(--danger);
+    }
+
+    .pf.s {
+      background: var(--success);
+    }
+
+    .ccard {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .ch {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cn {
+      font-family: var(--fd);
+      font-size: 12px;
+      color: var(--text2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .moverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .mbox {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r) var(--r) 0 0;
+      padding: 20px 20px calc(20px + var(--sb));
+      width: 100%;
+    }
+
+    .mt {
+      font-family: var(--fd);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .minfo {
+      background: var(--bg3);
+      border-radius: var(--rs);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .mir {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+
+    .mil {
+      color: var(--text2);
+    }
+
+    .miv {
+      font-weight: 500;
+    }
+
+    .pi {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pi:last-child {
+      border-bottom: none;
+    }
+
+    .fi {
+      animation: fi 0.25s ease;
+    }
+
+    @keyframes fi {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ac" id="ac">
+    <div class="hdr">
+      <div class="hdr-row">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" />
+          </svg></div>
+        <div>
+          <div class="ht">Empréstimos</div>
+          <div class="hs">20% a.m. • Renovação automática</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="sec on fi" id="t-dash">
+      <div class="grid2" id="mgrid"></div>
+      <div class="stitle">Em atraso / vencendo</div>
+      <div id="alertas"></div>
+      <div class="stitle">Empréstimos ativos</div>
+      <div id="ativos"></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="sec" id="t-cli">
+      <div id="c-main">
+        <div class="sw"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg></span>
+          <input type="text" placeholder="Buscar cliente..." oninput="filtraCli(this.value)">
+        </div>
+        <button class="btn bs" onclick="gv('c','c-form')">+ Novo cliente</button>
+        <div id="cli-list"></div>
+      </div>
+      <div id="c-form" style="display:none" class="fi">
+        <button class="bback" onclick="gv('c','c-main')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>Voltar</button>
+        <div class="card">
+          <div class="stitle" style="margin-top:0">Novo cliente</div>
+          <label class="fl">Nome completo</label><input type="text" id="cn" placeholder="Ex: João da Silva"
+            autocomplete="name">
+          <label class="fl">Telefone</label><input type="tel" id="ct" placeholder="(91) 99999-9999">
+          <label class="fl">Endereço</label><input type="text" id="ce" placeholder="Rua, número, bairro">
+          <label class="fl">Observações</label><textarea id="co" rows="2" placeholder="Opcional..."></textarea>
+          <button class="btn bp2" onclick="salvaCli()">Salvar cliente</button>
+        </div>
+      </div>
+      <div id="c-det" style="display:none" class="fi">
+        <button class="bback" onclick="gv('c','c-main')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>Voltar</button>
+        <div id="c-det-c"></div>
+      </div>
+    </div>
+
+    <!-- EMPRÉSTIMOS -->
+    <div class="sec" id="t-emp">
+      <div id="e-main">
+        <button class="btn bs" onclick="gv('e','e-form')">+ Novo empréstimo</button>
+        <div id="emp-list"></div>
+      </div>
+      <div id="e-form" style="display:none" class="fi">
+        <button class="bback" onclick="gv('e','e-main')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>Voltar</button>
+        <div class="card">
+          <div class="stitle" style="margin-top:0">Novo empréstimo</div>
+          <label class="fl">Cliente</label><select id="esel">
+            <option value="">Selecione...</option>
+          </select>
+          <label class="fl">Valor emprestado (R$)</label><input type="number" id="eval" placeholder="Ex: 100.00"
+            step="0.01">
+          <label class="fl">Data do empréstimo</label><input type="date" id="edata">
+          <label class="fl">Observações</label><input type="text" id="eobs" placeholder="Opcional...">
+          <div id="eprev"></div>
+          <button class="btn bs" onclick="prevEmp()">Ver simulação</button>
+          <button class="btn bp2" onclick="salvaEmp()">Confirmar empréstimo</button>
+        </div>
+      </div>
+      <div id="e-det" style="display:none" class="fi">
+        <button class="bback" onclick="gv('e','e-main')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>Voltar</button>
+        <div id="e-det-c"></div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="sec" id="t-cfg">
+      <div class="card">
+        <div class="stitle" style="margin-top:0">Google Sheets</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px">Cole a URL do Web App do Apps
+          Script para sincronizar dados automaticamente.</p>
+        <label class="fl">URL do Web App</label><input type="url" id="cfgu"
+          placeholder="https://script.google.com/macros/s/...">
+        <button class="btn bp2" onclick="salvaCfg()">Salvar</button>
+        <button class="btn bs" onclick="sync()">Sincronizar agora</button>
+        <button class="btn bs" onclick="sincronizaClientesPendentes()" style="background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:#93C5FD">↑ Reenviar clientes pendentes</button>
+      </div>
+      <div class="card">
+        <div class="stitle" style="margin-top:0">Resumo</div>
+        <div class="row"><span class="rl">Clientes</span><span class="rv" id="cfgnc">0</span></div>
+        <div class="row"><span class="rl">Empréstimos</span><span class="rv" id="cfgne">0</span></div>
+        <div class="row"><span class="rl">Juros</span><span class="rv" style="color:var(--accent2)">20% a.m.</span>
+        </div>
+        <div class="row"><span class="rl">Ciclo</span><span class="rv">30 dias</span></div>
+      </div>
+      <div class="card">
+        <div class="stitle" style="margin-top:0;color:#FCA5A5">Zona de perigo</div>
+        <button class="btn" style="background:rgba(239,68,68,0.15);color:#FCA5A5;border:1px solid rgba(239,68,68,0.3)"
+          onclick="limpa()">Apagar todos os dados</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="ni on" onclick="gt('dash',this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg><span>Início</span></div>
+    <div class="ni" onclick="gt('cli',this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+      </svg><span>Clientes</span></div>
+    <div class="ni" onclick="gt('emp',this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <line x1="12" y1="1" x2="12" y2="23" />
+        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+      </svg><span>Empréstimos</span></div>
+    <div class="ni" onclick="gt('cfg',this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+      </svg><span>Config</span></div>
+  </div>
+
+  <!-- MODAL PAGAMENTO -->
+  <div class="moverlay" id="modal" style="display:none" onclick="fechaMod(event)">
+    <div class="mbox" onclick="event.stopPropagation()">
+      <div class="mt">Registrar pagamento</div>
+      <div class="minfo" id="minfo"></div>
+      <label class="fl">Valor pago (R$)</label><input type="number" id="mval" placeholder="Ex: 20.00" step="0.01">
+      <label class="fl">Data do pagamento</label><input type="date" id="mdata">
+      <label class="fl">Observação</label><input type="text" id="mobs" placeholder="Opcional...">
+      <button class="btn bgreen" onclick="confPag()">Confirmar pagamento</button>
+      <button class="btn bs" onclick="document.getElementById('modal').style.display='none'">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let D = { clientes: [], emprestimos: [] };
+    let URL2 = '';
+    let midx = -1;
+
+    // Utils
+    const R2 = n => Math.round(n * 100) / 100;
+    const fmt = n => 'R$ ' + R2(n).toFixed(2);
+    const fd = d => { if (!d) return '-'; const [y, m, day] = d.split('-'); return `${day}/${m}/${y}`; };
+    const hj = () => new Date().toISOString().split('T')[0];
+    const addD = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; };
+    const diffD = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+    const ini = n => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    function toast(msg, t) { const el = document.getElementById('toast'); el.textContent = msg; el.style.borderColor = t === 'ok' ? 'rgba(16,185,129,0.4)' : t === 'err' ? 'rgba(239,68,68,0.4)' : 'var(--border2)'; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2500); }
+    function salva() { try { localStorage.setItem('emp_v3', JSON.stringify(D)); } catch (e) { } }
+
+    // Lógica financeira central
+    // Empréstimo = 1 ciclo de 30 dias. Principal inicial = valorOriginal.
+    // A cada ciclo: juros = principal * 20%. Deve-se: principal + juros.
+    // Pagamentos abatam: primeiro os juros, depois o principal.
+    // Se não pagou tudo e ciclo venceu: novo ciclo começa no dia seguinte com o saldo do principal restante.
+    function calcEmp(emp) {
+      const TAXA = 0.20, CICLO = 30;
+      let principal = R2(emp.valorOriginal);
+      let cicloIni = emp.data;
+      let ciclos = [];
+      const pags = (emp.pagamentos || []).slice().sort((a, b) => a.data.localeCompare(b.data));
+      let pi = 0;
+      const hoje = hj();
+
+      for (let iter = 0; iter < 120; iter++) {
+        const cicloFim = addD(cicloIni, CICLO);
+        const juros = R2(principal * TAXA);
+        const totalDevido = R2(principal + juros);
+
+        // Pagamentos deste ciclo (data <= cicloFim E data >= cicloIni)
+        let pagsCiclo = [];
+        while (pi < pags.length && pags[pi].data <= cicloFim) {
+          pagsCiclo.push(pags[pi]); pi++;
+        }
+        const totalPago = R2(pagsCiclo.reduce((s, p) => s + p.valor, 0));
+
+        // Abatimento: paga juros primeiro, depois principal
+        const abateJuros = Math.min(totalPago, juros);
+        const abatePrinc = R2(Math.max(0, totalPago - juros));
+        const novoSaldo = R2(Math.max(0, principal - abatePrinc));
+        const quitado = totalPago >= totalDevido || novoSaldo === 0;
+        const vencido = !quitado && hoje > cicloFim;
+        const status = quitado ? 'quitado' : totalPago > 0 ? 'parcial' : vencido ? 'vencido' : 'ativo';
+
+        ciclos.push({ inicio: cicloIni, fim: cicloFim, principal, juros, totalDevido, totalPago, abateJuros, abatePrinc, novoSaldo, pagamentos: pagsCiclo, status });
+
+        if (quitado) { principal = 0; break; }
+        if (!vencido) { principal = novoSaldo; break; } // ciclo ainda em aberto
+
+        // Renova
+        principal = novoSaldo;
+        cicloIni = addD(cicloFim, 1);
+      }
+
+      const ca = ciclos[ciclos.length - 1];
+      const totalPagoGeral = R2(pags.reduce((s, p) => s + p.valor, 0));
+      const quitado = principal === 0;
+      return { ciclos, quitado, saldo: principal, ca, totalPagoGeral, diasR: quitado ? 0 : diffD(hoje, ca.fim), vencido: !quitado && hoje > ca.fim };
+    }
+
+    function badge(c) {
+      if (c.quitado) return `<span class="badge bg">Quitado</span>`;
+      if (c.vencido) return `<span class="badge br">Vencido</span>`;
+      if (c.diasR <= 3) return `<span class="badge ba">Vence ${c.diasR <= 0 ? 'hoje' : c.diasR + 'd'}</span>`;
+      return `<span class="badge bb">Ativo</span>`;
+    }
+
+    // Navegação
+    function gt(tab, el) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+      document.querySelectorAll('.ni').forEach(b => b.classList.remove('on'));
+      document.getElementById('t-' + tab).classList.add('on');
+      if (el) el.classList.add('on');
+      document.getElementById('ac').scrollTop = 0;
+      renderAll();
+    }
+    function gv(ns, v) {
+      const map = { c: ['c-main', 'c-form', 'c-det'], e: ['e-main', 'e-form', 'e-det'] };
+      (map[ns] || []).forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      const t = document.getElementById(v);
+      if (t) { t.style.display = 'block'; t.classList.remove('fi'); void t.offsetWidth; t.classList.add('fi'); }
+      if (v === 'e-form') popSel();
+      document.getElementById('ac').scrollTop = 0;
+    }
+
+    // Clientes
+    function salvaCli() {
+      const nome = document.getElementById('cn').value.trim();
+      if (!nome) { toast('Informe o nome', 'err'); return; }
+      const cli = { id: Date.now(), nome, tel: document.getElementById('ct').value.trim(), end: document.getElementById('ce').value.trim(), obs: document.getElementById('co').value.trim(), criado: new Date().toISOString(), _sync: false };
+      D.clientes.push(cli);
+      salva();
+      ['cn', 'ct', 'ce', 'co'].forEach(id => document.getElementById(id).value = '');
+      toast('Cliente salvo!', 'ok');
+      gv('c', 'c-main'); renderAll();
+      enviaSheets('cliente', cli).then(() => { cli._sync = true; salva(); });
+    }
+    async function sincronizaClientesPendentes() {
+      if (!URL2) return;
+      const pendentes = D.clientes.filter(c => !c._sync);
+      if (!pendentes.length) { toast('Todos os clientes já sincronizados!', 'ok'); return; }
+      for (const cli of pendentes) {
+        await enviaSheets('cliente', cli);
+        cli._sync = true;
+      }
+      salva();
+      toast(pendentes.length + ' cliente(s) enviado(s) para a planilha!', 'ok');
+    }
+    function verCli(i) {
+      const c = D.clientes[i];
+      const emps = D.emprestimos.filter(e => e.clienteIdx === i);
+      let totalDev = 0;
+      emps.forEach(e => { const cc = calcEmp(e); if (!cc.quitado) totalDev += R2(cc.ca.totalDevido - cc.ca.totalPago); });
+      let html = `<div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="av">${ini(c.nome)}</div>
+      <div><div style="font-size:17px;font-weight:600;font-family:var(--fd)">${c.nome}</div>
+      <div style="font-size:13px;color:var(--text2)">${c.tel || 'Sem telefone'}</div></div>
+    </div>
+    ${c.end ? `<div class="row"><span class="rl">Endereço</span><span class="rv" style="font-size:12px;max-width:180px;text-align:right">${c.end}</span></div>` : ''}
+    <div class="row"><span class="rl">Total devido agora</span><span class="rv" style="color:var(--danger)">${fmt(totalDev)}</span></div>
+    <div class="row"><span class="rl">Empréstimos</span><span class="rv">${emps.length}</span></div>
+    ${c.obs ? `<div style="margin-top:8px;font-size:12px;color:var(--text2)">${c.obs}</div>` : ''}
+  </div>`;
+      if (emps.length) {
+        html += `<div class="stitle">Empréstimos</div>`;
+        emps.forEach(e => {
+          const idx = D.emprestimos.indexOf(e);
+          const cc = calcEmp(e);
+          html += `<div class="card tap" onclick="verEmpC(${idx})">
+        <div class="row"><span class="rl">${fmt(e.valorOriginal)} • ${fd(e.data)}</span>${badge(cc)}</div>
+        ${!cc.quitado ? `<div class="row"><span class="rl">Devido agora</span><span class="rv" style="color:var(--danger)">${fmt(R2(cc.ca.totalDevido - cc.ca.totalPago))}</span></div>` : ''}
+      </div>`;
+        });
+      }
+      document.getElementById('c-det-c').innerHTML = html;
+      gv('c', 'c-det');
+    }
+    function filtraCli(q) { renderCli(q.toLowerCase()); }
+
+    // Empréstimos
+    function popSel() {
+      const sel = document.getElementById('esel');
+      sel.innerHTML = '<option value="">Selecione...</option>';
+      D.clientes.forEach((c, i) => sel.innerHTML += `<option value="${i}">${c.nome}</option>`);
+    }
+    function prevEmp() {
+      const v = parseFloat(document.getElementById('eval').value);
+      if (!v || v <= 0) { toast('Informe o valor', 'err'); return; }
+      const j = R2(v * 0.20);
+      document.getElementById('eprev').innerHTML = `
+    <div class="hbox" style="margin-bottom:12px">
+      <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">A receber em 30 dias</div>
+      <div class="bnum d">${fmt(v + j)}</div>
+      <div class="div"></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Principal</span><span class="rv">${fmt(v)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Juros (20%)</span><span class="rv" style="color:var(--danger)">${fmt(j)}</span></div>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px">Se não pagar no prazo, renova sobre o saldo restante.</div>
+    </div>`;
+    }
+    function salvaEmp() {
+      const ci = document.getElementById('esel').value;
+      const val = parseFloat(document.getElementById('eval').value);
+      const data = document.getElementById('edata').value;
+      const obs = document.getElementById('eobs').value.trim();
+      if (ci === '') { toast('Selecione um cliente', 'err'); return; }
+      if (!val || val <= 0 || !data) { toast('Preencha todos os campos', 'err'); return; }
+      const emp = { id: Date.now(), clienteIdx: parseInt(ci), valorOriginal: val, data, obs, pagamentos: [], criado: new Date().toISOString() };
+      D.emprestimos.push(emp);
+      salva();
+      document.getElementById('eprev').innerHTML = '';
+      ['eval', 'eobs'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('esel').value = '';
+      toast('Empréstimo registrado!', 'ok');
+      gv('e', 'e-main'); renderAll();
+      enviaSheets('emprestimo', emp);
+    }
+    function verEmp(i) {
+      const emp = D.emprestimos[i];
+      const c = D.clientes[emp.clienteIdx];
+      const cc = calcEmp(emp);
+      const ca = cc.ca;
+      const hoje = hj();
+      const diasR = cc.diasR;
+      const pct = Math.max(0, Math.min(100, Math.round((30 - diasR) / 30 * 100)));
+
+      let html = `<div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="av">${c ? ini(c.nome) : '?'}</div>
+      <div><div style="font-size:17px;font-weight:600;font-family:var(--fd)">${c ? c.nome : '?'}</div>
+      <div style="font-size:12px;color:var(--text2)">Empréstimo: ${fmt(emp.valorOriginal)} • ${fd(emp.data)}</div></div>
+    </div>
+    <div class="row"><span class="rl">Status</span><span class="rv">${badge(cc)}</span></div>
+    <div class="row"><span class="rl">Ciclos renovados</span><span class="rv">${cc.ciclos.length}</span></div>
+    <div class="row"><span class="rl">Total pago até hoje</span><span class="rv" style="color:var(--success)">${fmt(cc.totalPagoGeral)}</span></div>
+    ${emp.obs ? `<div style="margin-top:8px;font-size:12px;color:var(--text2)">${emp.obs}</div>` : ''}
+  </div>`;
+
+      if (!cc.quitado) {
+        html += `<div class="hbox">
+      <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Devido no ciclo atual</div>
+      <div class="bnum d">${fmt(ca.totalDevido)}</div>
+      <div class="prog"><div class="pf ${diasR <= 3 ? 'd' : ''}" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:10px">
+        <span>Vence ${fd(ca.fim)}</span>
+        <span>${cc.vencido ? '⚠ Vencido' : diasR <= 0 ? 'Vence hoje' : `${diasR} dias restantes`}</span>
+      </div>
+      <div class="row" style="padding:4px 0"><span class="rl">Principal</span><span class="rv">${fmt(ca.principal)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Juros (20%)</span><span class="rv" style="color:var(--danger)">${fmt(ca.juros)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Já pago neste ciclo</span><span class="rv" style="color:var(--success)">${fmt(ca.totalPago)}</span></div>
+      ${ca.totalPago > 0 && ca.totalPago < ca.totalDevido ? `<div class="row" style="padding:4px 0"><span class="rl">Restante</span><span class="rv" style="color:var(--danger)">${fmt(R2(ca.totalDevido - ca.totalPago))}</span></div>` : ''}
+    </div>
+    <button class="btn bgreen" onclick="abreMod(${i})">+ Registrar pagamento</button>`;
+      } else {
+        html += `<div class="hbox g">
+      <div style="font-size:11px;color:var(--success);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Empréstimo quitado</div>
+      <div class="bnum s">${fmt(cc.totalPagoGeral)}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:6px">Total pago pelo cliente</div>
+    </div>`;
+      }
+
+      html += `<div class="stitle">Histórico de ciclos</div>`;
+      cc.ciclos.slice().reverse().forEach((ciclo, ri) => {
+        const n = cc.ciclos.length - ri;
+        const sMap = { ativo: 'bb', parcial: 'ba', quitado: 'bg', vencido: 'br' };
+        const lMap = { ativo: 'Ativo', parcial: 'Pago parcial', quitado: 'Quitado', vencido: 'Vencido' };
+        html += `<div class="ccard">
+      <div class="ch"><span class="cn">Ciclo ${n}</span><span class="badge ${sMap[ciclo.status] || 'bb'}">${lMap[ciclo.status] || ciclo.status}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Período</span><span class="rv" style="font-size:12px">${fd(ciclo.inicio)} → ${fd(ciclo.fim)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Principal</span><span class="rv">${fmt(ciclo.principal)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Juros</span><span class="rv" style="color:var(--danger)">${fmt(ciclo.juros)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Total devido</span><span class="rv">${fmt(ciclo.totalDevido)}</span></div>
+      <div class="row" style="padding:4px 0"><span class="rl">Total pago</span><span class="rv" style="color:var(--success)">${fmt(ciclo.totalPago)}</span></div>
+      ${ciclo.abatePrinc > 0 ? `<div class="row" style="padding:4px 0"><span class="rl">Abateu do principal</span><span class="rv" style="color:var(--success)">${fmt(ciclo.abatePrinc)}</span></div>` : ''}
+      ${ciclo.novoSaldo > 0 && ciclo.status !== 'ativo' ? `<div class="row" style="padding:4px 0"><span class="rl">Saldo p/ próx. ciclo</span><span class="rv">${fmt(ciclo.novoSaldo)}</span></div>` : ''}
+      ${ciclo.pagamentos.length ? `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
+        ${ciclo.pagamentos.map(p => `<div class="pi"><div><div style="font-size:13px;font-weight:500">${fmt(p.valor)}</div><div style="font-size:11px;color:var(--text2)">${fd(p.data)}${p.obs ? ' • ' + p.obs : ''}</div></div></div>`).join('')}
+      </div>`: ''}
+    </div>`;
+      });
+
+      document.getElementById('e-det-c').innerHTML = html;
+      gv('e', 'e-det');
+    }
+    function verEmpC(i) {
+      document.querySelectorAll('.ni').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll('.ni')[2].classList.add('on');
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+      document.getElementById('t-emp').classList.add('on');
+      verEmp(i);
+    }
+
+    // Modal
+    function abreMod(i) {
+      midx = i;
+      const emp = D.emprestimos[i];
+      const cc = calcEmp(emp);
+      const ca = cc.ca;
+      document.getElementById('minfo').innerHTML = `
+    <div class="mir"><span class="mil">Devido agora</span><span class="miv" style="color:var(--danger)">${fmt(ca.totalDevido)}</span></div>
+    <div class="mir"><span class="mil">Principal</span><span class="miv">${fmt(ca.principal)}</span></div>
+    <div class="mir"><span class="mil">Juros (20%)</span><span class="miv">${fmt(ca.juros)}</span></div>
+    <div class="mir"><span class="mil">Já pago neste ciclo</span><span class="miv" style="color:var(--success)">${fmt(ca.totalPago)}</span></div>
+    <div class="mir"><span class="mil">Vencimento</span><span class="miv">${fd(ca.fim)}</span></div>`;
+      document.getElementById('mval').value = '';
+      document.getElementById('mobs').value = '';
+      document.getElementById('mdata').value = hj();
+      document.getElementById('modal').style.display = 'flex';
+    }
+    function fechaMod(e) { if (e.target === document.getElementById('modal')) document.getElementById('modal').style.display = 'none'; }
+    function confPag() {
+      const val = parseFloat(document.getElementById('mval').value);
+      const data = document.getElementById('mdata').value;
+      const obs = document.getElementById('mobs').value.trim();
+      if (!val || val <= 0) { toast('Informe o valor', 'err'); return; }
+      if (!data) { toast('Informe a data', 'err'); return; }
+      const pag = { valor: val, data, obs, reg: new Date().toISOString() };
+      D.emprestimos[midx].pagamentos.push(pag);
+      salva();
+      document.getElementById('modal').style.display = 'none';
+      const cc = calcEmp(D.emprestimos[midx]);
+      toast(cc.quitado ? 'Empréstimo quitado! ✓' : 'Pagamento registrado!', 'ok');
+      verEmp(midx);
+      renderAll();
+      enviaSheets('pagamento', { empId: D.emprestimos[midx].id, ...pag });
+    }
+
+    // Renders
+    function renderCli(filtro = '') {
+      const list = document.getElementById('cli-list');
+      const items = D.clientes.map((c, i) => ({ ...c, i })).filter(c => c.nome.toLowerCase().includes(filtro));
+      if (!items.length) { list.innerHTML = `<div class="empty"><div class="ei">👤</div><div class="et">Nenhum cliente cadastrado</div></div>`; return; }
+      list.innerHTML = items.map(c => {
+        const emps = D.emprestimos.filter(e => e.clienteIdx === c.i);
+        const atv = emps.filter(e => !calcEmp(e).quitado).length;
+        return `<div class="card tap" onclick="verCli(${c.i})">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="av">${ini(c.nome)}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">${c.nome}</div>
+        <div style="font-size:12px;color:var(--text2)">${c.tel || 'Sem telefone'}</div></div>
+        <span class="badge ${atv > 0 ? 'bb' : 'bg'}">${atv > 0 ? atv + ' ativo' : 'Sem ativos'}</span>
+      </div>
+    </div>`;
+      }).join('');
+    }
+    function renderEmp() {
+      const list = document.getElementById('emp-list');
+      if (!D.emprestimos.length) { list.innerHTML = `<div class="empty"><div class="ei">💰</div><div class="et">Nenhum empréstimo registrado</div></div>`; return; }
+      list.innerHTML = D.emprestimos.slice().reverse().map((emp, ri) => {
+        const i = D.emprestimos.length - 1 - ri;
+        const c = D.clientes[emp.clienteIdx];
+        const cc = calcEmp(emp);
+        return `<div class="card tap" onclick="verEmp(${i})">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div class="av">${c ? ini(c.nome) : '?'}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">${c ? c.nome : '?'}</div>
+        <div style="font-size:12px;color:var(--text2)">${fd(emp.data)} • ${fmt(emp.valorOriginal)}</div></div>
+        ${badge(cc)}
+      </div>
+      ${!cc.quitado ? `<div class="row"><span class="rl">Devido</span><span class="rv" style="color:var(--danger)">${fmt(R2(cc.ca.totalDevido - cc.ca.totalPago))}</span></div>
+      <div class="row"><span class="rl">Vence</span><span class="rv">${fd(cc.ca.fim)}</span></div>`
+            : `<div class="row"><span class="rl">Total pago</span><span class="rv" style="color:var(--success)">${fmt(cc.totalPagoGeral)}</span></div>`}
+    </div>`;
+      }).join('');
+    }
+    function renderDash() {
+      let tDev = 0, tRec = 0, venc = 0, atv = 0;
+      D.emprestimos.forEach(e => {
+        const cc = calcEmp(e);
+        tRec += cc.totalPagoGeral;
+        if (!cc.quitado) {
+          atv++; const restante = Math.max(0, cc.ca.totalDevido - cc.ca.totalPago);
+          tDev += restante; if (cc.vencido) venc++;
+        }
+      });
+      document.getElementById('mgrid').innerHTML = `
+    <div class="mcard"><div class="ml">A receber</div><div class="mv d">${fmt(tDev)}</div></div>
+    <div class="mcard"><div class="ml">Recebido</div><div class="mv s">${fmt(tRec)}</div></div>
+    <div class="mcard"><div class="ml">Ativos</div><div class="mv a">${atv}</div></div>
+    <div class="mcard"><div class="ml">Vencidos</div><div class="mv ${venc > 0 ? 'd' : ''}">${venc}</div></div>`;
+
+      const urgent = D.emprestimos.map((e, i) => ({ e, i, cc: calcEmp(e) })).filter(x => !x.cc.quitado && (x.cc.vencido || x.cc.diasR <= 3));
+      document.getElementById('alertas').innerHTML = !urgent.length
+        ? `<div style="font-size:13px;color:var(--text2);margin-bottom:16px">Tudo em dia 🎉</div>`
+        : urgent.map(x => { const c = D.clientes[x.e.clienteIdx]; const restAlerta = Math.max(0, x.cc.ca.totalDevido - x.cc.ca.totalPago); return `<div class="abox" onclick="verEmpC(${x.i})">${x.cc.vencido ? '⚠' : '🔔'} <strong>${c ? c.nome : '?'}</strong> — ${fmt(restAlerta)} • ${x.cc.vencido ? 'Vencido' : 'Vence hoje/em breve'}</div>`; }).join('');
+
+      const ativosL = D.emprestimos.map((e, i) => ({ e, i, cc: calcEmp(e) })).filter(x => !x.cc.quitado).slice(-5).reverse();
+      document.getElementById('ativos').innerHTML = !ativosL.length
+        ? `<div style="font-size:13px;color:var(--text2)">Nenhum empréstimo ativo</div>`
+        : ativosL.map(x => {
+          const c = D.clientes[x.e.clienteIdx];
+          const restante = Math.max(0, x.cc.ca.totalDevido - x.cc.ca.totalPago);
+          return `<div class="card tap" onclick="verEmpC(${x.i})">
+      <div class="row"><span class="rl">${c ? c.nome : '?'}</span>${badge(x.cc)}</div>
+      <div class="row"><span class="rl">Devido</span><span class="rv" style="color:var(--danger)">${fmt(restante)}</span></div>
+    </div>`;
+        }).join('');
+
+      document.getElementById('cfgnc').textContent = D.clientes.length;
+      document.getElementById('cfgne').textContent = D.emprestimos.length;
+    }
+    function renderAll() { renderDash(); renderCli(); renderEmp(); }
+
+    // Config
+    function salvaCfg() { URL2 = document.getElementById('cfgu').value.trim(); localStorage.setItem('emp_url', URL2); toast('Configuração salva!', 'ok'); }
+    async function sync() {
+      if (!URL2) { toast('Configure a URL primeiro', 'err'); return; }
+      toast('Sincronizando...');
+      try { await fetch(URL2, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'sync', dados: D }) }); toast('Sincronizado!', 'ok'); }
+      catch (e) { toast('Erro', 'err'); }
+    }
+    async function enviaSheets(tipo, item) {
+      if (!URL2) return;
+      try {
+        await fetch(URL2, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, dados: item }) });
+      } catch (e) {
+        console.warn('[Sheets] Falha ao enviar:', tipo, e);
+        toast('⚠ Erro ao enviar para a planilha', 'err');
+      }
+    }
+    function limpa() { if (!confirm('Apagar tudo?')) return; D = { clientes: [], emprestimos: [] }; salva(); toast('Dados apagados', 'err'); renderAll(); }
+
+    function init() {
+      try { const s = localStorage.getItem('emp_v3'); if (s) D = JSON.parse(s); } catch (e) { }
+      URL2 = localStorage.getItem('emp_url') || '';
+      if (URL2) document.getElementById('cfgu').value = URL2;
+      document.getElementById('edata').value = hj();
+      renderAll();
+    }
+    init();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(r => console.log('SW registrado:', r.scope))
+          .catch(e => console.log('SW erro:', e));
+      });
+    }
+  </script>
+</body>
+
+</html>
